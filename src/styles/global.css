@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "@fontsource-variable/eb-garamond/wght.css";
+@import "@fontsource-variable/eb-garamond/wght-italic.css";
+@import "@fontsource-variable/manrope/wght.css";
+
+@theme {
+  --font-serif: "EB Garamond Variable", "Georgia", serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Aegean palette: limestone, ink, terracotta (amphorae), deep sea */
+  --color-stone-50: #faf7f2;
+  --color-stone-100: #f3eee5;
+  --color-stone-200: #e7dfd1;
+  --color-stone-300: #d3c7b3;
+  --color-ink: #16191b;
+  --color-ink-soft: #2a2f33;
+  --color-muted: #6f6a62;
+  --color-clay: #b0623a;
+  --color-clay-dark: #8e4c2b;
+  --color-gold: #ecd9a0;
+  --color-gold-deep: #9a7a3c;
+  --color-sea: #1d3b47;
+  --color-sea-deep: #102830;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto;
+  }
+  body {
+    @apply bg-stone-50 text-ink font-sans;
+    font-feature-settings: "ss01", "kern";
+  }
+  ::selection {
+    background: var(--color-clay);
+    color: var(--color-stone-50);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 3px;
+  }
+  img {
+    user-select: none;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-14;
+  }
+  .eyebrow {
+    @apply font-sans text-[0.7rem] font-semibold uppercase tracking-[0.28em];
+  }
+  .display {
+    @apply font-serif font-normal leading-[0.95] tracking-[-0.02em];
+  }
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.6s var(--ease-out-expo);
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+    background-position: 0% 100%;
+  }
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-3 overflow-hidden rounded-full px-7 py-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em] transition-colors duration-500;
+  }
+  .btn-clay {
+    @apply bg-clay text-stone-50 hover:bg-clay-dark;
+  }
+  .btn-ghost {
+    @apply border border-current/30 hover:border-current;
+  }
+  .btn .btn-arrow {
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+  .btn:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+}
+
+/* Reveal defaults: visible without JS; JS adds .js to html for animation */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+.js [data-reveal-img] {
+  clip-path: inset(100% 0 0 0);
+}
+.js .split-line > span {
+  display: inline-block;
+  transform: translateY(105%);
+}
+.split-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal],
+  .js [data-reveal-img],
+  .js .split-line > span {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* View transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+}

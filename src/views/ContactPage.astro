@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { seo } from '../data/seo';
+import Split from '../components/Split.astro';
+import { homes } from '../data/homes';
+import { useTranslations, BOOKING_URL, CONTACT, PROFILES, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const image = homes[2].images[2];
+
+const channels = [
+  { label: t('contact.phone'), value: CONTACT.phoneDisplay, href: CONTACT.phoneHref, external: false },
+  { label: t('contact.whatsapp'), value: CONTACT.phoneDisplay, href: CONTACT.whatsapp, external: true },
+  { label: t('contact.email'), value: CONTACT.email, href: `mailto:${CONTACT.email}`, external: false },
+  { label: t('contact.instagram'), value: CONTACT.instagramHandle, href: CONTACT.instagram, external: true },
+  { label: `${t('contact.maps')} · ${PROFILES.alinda.place[locale]}`, value: `${homes[1].name[locale]} · ${homes[2].name[locale]}`, href: PROFILES.alinda.url, external: true },
+  { label: `${t('contact.maps')} · ${PROFILES.kokkali.place[locale]}`, value: homes[0].name[locale], href: PROFILES.kokkali.url, external: true },
+];
+---
+
+<Layout title={seo.contact[locale].title} description={seo.contact[locale].description} locale={locale} image={image}>
+  <section class="pb-24 pt-36 lg:pb-36 lg:pt-48">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p data-reveal class="eyebrow text-clay">{t('contact.kicker')}</p>
+        <Split as="h1" text={t('contact.title')} class="display mt-6 text-5xl sm:text-6xl lg:text-8xl" />
+        <p data-reveal class="mt-8 max-w-lg text-lg leading-relaxed text-muted">{t('contact.body')}</p>
+
+        <ul class="mt-16 border-t border-ink/10">
+          {channels.map((c) => (
+            <li data-reveal>
+              <a
+                href={c.href}
+                target={c.external ? '_blank' : undefined}
+                rel={c.external ? 'noopener' : undefined}
+                class="group flex items-center justify-between gap-6 border-b border-ink/10 py-7"
+              >
+                <span class="eyebrow w-28 shrink-0 text-muted">{c.label}</span>
+                <span class="display flex-1 truncate text-2xl transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-2 sm:text-4xl">{c.value}</span>
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-ink/20 transition-all duration-500 group-hover:border-clay group-hover:bg-clay group-hover:text-stone-50" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div data-reveal class="mt-14 flex flex-wrap items-center gap-6">
+          <p class="font-serif text-2xl italic">{t('contact.book')}</p>
+          <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay">{t('nav.book')} <span class="btn-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <div data-reveal-img class="overflow-hidden lg:sticky lg:top-32">
+          <Image src={image} alt={homes[2].name[locale]} widths={[500, 800, 1100]} sizes="(min-width:1024px) 30vw, 100vw" class="aspect-[3/4] w-full object-cover" />
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,73 @@
+---
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { locales, localeMeta, localizePath, unlocalizePath, defaultLocale, useTranslations, type Locale } from '../i18n/ui';
+import { homes } from '../data/homes';
+
+interface Props {
+  title: string;
+  description: string;
+  locale: Locale;
+  image?: ImageMetadata;
+  headerOnDark?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const { title, description, locale, image, headerOnDark = false, jsonLd } = Astro.props;
+const t = useTranslations(locale);
+const site = Astro.site ?? new URL('https://palatino-luxuryhomes.gr');
+const basePath = unlocalizePath(Astro.url.pathname);
+const canonical = new URL(localizePath(basePath, locale), site).href;
+const alternates = locales.map((l) => ({ l, href: new URL(localizePath(basePath, l), site).href }));
+const ogSource = image ?? homes[0].images[0];
+const og = await getImage({ src: ogSource, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 78 });
+const ogUrl = new URL(og.src, site).href;
+const fullTitle = title.includes('Palatino') ? title : `${title} | Palatino Luxury Homes`;
+---
+
+<!doctype html>
+<html lang={localeMeta[locale].htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map(({ l, href }) => <link rel="alternate" hreflang={l} href={href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(localizePath(basePath, defaultLocale), site).href} />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#16191b" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Palatino Luxury Homes" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={localeMeta[locale].og} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={localeMeta[l].og} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <ClientRouter />
+  </head>
+  <body class="min-h-dvh">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-stone-50">{t('skip')}</a>
+    <Header locale={locale} onDark={headerOnDark} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

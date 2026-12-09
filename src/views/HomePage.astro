@@ -1,0 +1,377 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { seo } from '../data/seo';
+import Split from '../components/Split.astro';
+import { homes, nightImages } from '../data/homes';
+import ReviewCard from '../components/ReviewCard.astro';
+import { featuredReviews, guestNote as note } from '../data/reviews';
+import guestNote from '../assets/reviews/guest-note.jpg';
+const noteTranscript = note.transcript;
+const noteFrom = note.from;
+import { localizePath, useTranslations, BOOKING_URL, CONTACT, PROFILES, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const [kokkali, house, suite] = homes;
+const night = nightImages('alinda-beach-house');
+const islandImage = night[2] ?? house.images[0];
+
+const titleLines: Record<Locale, string> = {
+  en: 'Private homes|by the Aegean',
+  el: 'Ιδιωτικές κατοικίες|δίπλα στο Αιγαίο',
+  tr: 'Ege kıyısında|özel evler',
+};
+
+const places = ['Alinda', 'Kokkali', 'Agia Marina', 'Panteli', 'Platanos', 'Lakki', 'Xirokampos', 'Partheni'];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LodgingBusiness',
+  name: 'Palatino Luxury Homes',
+  url: Astro.site?.href,
+  telephone: CONTACT.phoneHref.replace('tel:', ''),
+  email: CONTACT.email,
+  sameAs: [CONTACT.instagram, PROFILES.alinda.url, PROFILES.kokkali.url],
+  address: { '@type': 'PostalAddress', addressLocality: 'Leros', postalCode: '854 00', addressRegion: 'Dodecanese', addressCountry: 'GR' },
+  containsPlace: homes.map((h) => ({
+    '@type': 'VacationRental',
+    name: h.name[locale],
+    url: new URL(localizePath(`/homes/${h.slug}/`, locale), Astro.site).href,
+    description: h.summary[locale],
+    hasMap: PROFILES[h.profile].url,
+    geo: { '@type': 'GeoCoordinates', latitude: PROFILES[h.profile].lat, longitude: PROFILES[h.profile].lng },
+  })),
+};
+---
+
+<Layout title={seo.home[locale].title} description={seo.home[locale].description} locale={locale} headerOnDark jsonLd={jsonLd}>
+  <!-- HERO -->
+  <section data-hero class="relative h-[100svh] min-h-[620px] overflow-hidden bg-ink text-stone-50">
+    <!-- Desktop backdrop: blurred, darkened still behind the framed video -->
+    <div class="hero-backdrop absolute inset-0 hidden lg:block" aria-hidden="true">
+      <img src="/video/hero-landscape.jpg" alt="" class="h-full w-full object-cover" />
+    </div>
+
+    <!-- Phones/tablets: full-bleed video. Desktop: framed window at near-native size -->
+    <div data-hero-frame class="hero-frame absolute inset-0 overflow-hidden">
+      <div data-hero-media class="absolute inset-0">
+        <picture>
+          <source media="(min-aspect-ratio: 1/1)" srcset="/video/hero-landscape.jpg" />
+          <img src="/video/hero-portrait.jpg" alt="" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high" />
+        </picture>
+        <video
+          data-hero-video
+          data-src-landscape="/video/hero-landscape.mp4"
+          data-src-portrait="/video/hero-portrait.mp4"
+          class="hero-video absolute inset-0 h-full w-full object-cover"
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-hidden="true"
+          tabindex="-1"
+        ></video>
+      </div>
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/10 to-ink/75 lg:hidden"></div>
+    <div class="grain absolute inset-0"></div>
+
+    <div data-hero-content class="container-x relative flex h-full flex-col justify-end pb-16 lg:justify-center lg:pb-0 lg:pt-20">
+      <div class="lg:max-w-[48%]">
+      <p data-hero-fade class="eyebrow mb-6 text-stone-200/90">{t('home.eyebrow')}</p>
+      <Split as="h1" text={titleLines[locale]} class="display max-w-[14ch] text-[13vw] sm:text-[10vw] lg:text-[6.2vw] 2xl:text-[7.5rem]" />
+      <div class="mt-10 flex flex-col gap-8">
+        <p data-hero-fade class="max-w-xl text-base leading-relaxed text-stone-200/90 lg:text-lg">{t('home.subtitle')}</p>
+        <div data-hero-fade class="flex flex-wrap gap-3">
+          <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay">
+            {t('nav.book')} <span class="btn-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="#residences" class="btn btn-ghost">{t('nav.homes')}</a>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div data-hero-fade class="absolute bottom-6 right-5 hidden items-center gap-3 text-[0.62rem] font-semibold uppercase tracking-[0.3em] text-stone-200/70 sm:flex lg:right-14">
+      <span>{t('home.scroll')}</span>
+      <span class="scroll-line relative block h-12 w-px overflow-hidden bg-stone-50/20"></span>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="relative py-28 lg:py-44">
+    <div class="container-x grid gap-16 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-7">
+        <p data-reveal class="eyebrow text-clay">{t('home.intro.kicker')}</p>
+        <blockquote data-reveal class="display mt-8 text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.6rem]">
+          <span class="italic">“</span>{t('home.intro.statement')}<span class="italic">”</span>
+        </blockquote>
+        <p data-reveal class="mt-10 max-w-xl text-lg leading-relaxed text-muted">{t('home.intro.body')}</p>
+      </div>
+      <div class="relative lg:col-span-5">
+        <div data-reveal-img class="relative ml-auto aspect-[4/5] w-[78%] overflow-hidden">
+          <Image src={kokkali.images[3]} alt={kokkali.name[locale]} widths={[480, 800, 1100]} sizes="(min-width:1024px) 32vw, 78vw" class="h-full w-full object-cover" />
+        </div>
+        <div data-reveal-img class="absolute -bottom-14 left-0 aspect-square w-[46%] overflow-hidden border-8 border-stone-50 lg:-left-10">
+          <Image src={kokkali.images[14]} alt="" widths={[360, 600]} sizes="(min-width:1024px) 18vw, 46vw" class="h-full w-full object-cover" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="border-y border-ink/10">
+    <div class="container-x grid grid-cols-2 lg:grid-cols-4">
+      {[
+        { n: 3, label: t('nav.homes') },
+        { n: 80, suffix: 'm', label: `Villa Kokkali · ${t('stat.toBeach')}` },
+        { n: 150, suffix: 'm²', label: `${house.name[locale]}` },
+        { n: 53, suffix: 'km²', label: 'Leros' },
+      ].map((s, i) => (
+        <div data-reveal class:list={['flex flex-col gap-3 py-10 lg:py-14', i % 2 === 1 && 'border-l border-ink/10 pl-6 lg:pl-10', i === 2 && 'border-t border-ink/10 lg:border-l lg:border-t-0 lg:pl-10', i === 3 && 'border-t border-ink/10 lg:border-t-0']}>
+          <p class="display text-6xl lg:text-7xl">
+            <span data-count={s.n}>{s.n}</span>{s.suffix && <span class="ml-1 text-3xl text-clay lg:text-4xl">{s.suffix}</span>}
+          </p>
+          <p class="eyebrow text-muted">{s.label}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- RESIDENCES -->
+  <section id="residences" class="scroll-mt-20 py-28 lg:py-40">
+    <div class="container-x">
+      <div class="mb-20 flex flex-col justify-between gap-8 lg:mb-28 lg:flex-row lg:items-end">
+        <div>
+          <p data-reveal class="eyebrow text-clay">{t('home.residences.kicker')}</p>
+          <Split text={t('home.residences.title')} class="display mt-6 text-5xl sm:text-6xl lg:text-8xl" />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-28 lg:gap-44">
+        {homes.map((h, i) => {
+          const flip = i % 2 === 1;
+          const href = localizePath(`/homes/${h.slug}/`, locale);
+          return (
+            <article class="residence group grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <a
+                href={href}
+                class:list={['relative block overflow-hidden lg:col-span-7', flip && 'lg:order-2 lg:col-start-6']}
+                aria-label={h.name[locale]}
+                data-reveal-img
+              >
+                <div class="relative aspect-[4/3] overflow-hidden lg:aspect-[5/4]">
+                  <Image
+                    src={h.images[h.cover]}
+                    alt={h.name[locale]}
+                    widths={[640, 960, 1280, 1700]}
+                    sizes="(min-width:1024px) 58vw, 100vw"
+                    class="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.8s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                    transition:name={`home-${h.slug}`}
+                  />
+                  <Image
+                    src={h.images[h.hover]}
+                    alt=""
+                    widths={[640, 960, 1280]}
+                    sizes="(min-width:1024px) 58vw, 100vw"
+                    class="hover-img absolute inset-0 h-full w-full object-cover"
+                  />
+                </div>
+              </a>
+              <div class:list={['lg:col-span-5', flip ? 'lg:order-1 lg:col-start-1 lg:row-start-1 lg:pr-8' : 'lg:pl-8']}>
+                <p data-reveal class="flex items-center gap-4 text-sm text-muted">
+                  <span class="font-serif text-2xl text-clay italic">0{i + 1}</span>
+                  <span class="h-px w-10 bg-ink/20"></span>
+                  <span class="eyebrow">{h.area[locale]}</span>
+                </p>
+                <h3 data-reveal class="display mt-6 text-5xl sm:text-6xl">
+                  <a href={href}>{h.name[locale]}</a>
+                </h3>
+                <p data-reveal class="mt-6 max-w-md font-serif text-2xl leading-snug text-ink-soft italic">{h.tagline[locale]}</p>
+                <dl data-reveal class="mt-10 grid max-w-md grid-cols-4 border-t border-ink/10 pt-6">
+                  <div><dt class="eyebrow text-[0.58rem] text-muted">m²</dt><dd class="display mt-2 text-3xl">{h.stats.sqm}</dd></div>
+                  <div><dt class="eyebrow text-[0.58rem] text-muted">{t('stat.guests')}</dt><dd class="display mt-2 text-3xl">{h.stats.guestsDisplay ?? h.stats.guests}</dd></div>
+                  <div><dt class="eyebrow text-[0.58rem] text-muted">{t('stat.bedrooms')}</dt><dd class="display mt-2 text-3xl">{h.stats.bedrooms}</dd></div>
+                  <div><dt class="eyebrow text-[0.58rem] text-muted">{t('stat.toBeach')}</dt><dd class="display mt-2 text-3xl">{h.stats.beach[locale]}</dd></div>
+                </dl>
+                <a data-reveal href={href} class="mt-10 inline-flex items-center gap-4 text-[0.72rem] font-semibold uppercase tracking-[0.22em]">
+                  <span class="link-underline pb-1">{t('home.residences.cta')}</span>
+                  <span class="grid h-12 w-12 place-items-center rounded-full border border-ink/20 transition-all duration-500 group-hover:border-clay group-hover:bg-clay group-hover:text-stone-50" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- GUEST WORDS -->
+  <section class="border-t border-ink/10 bg-stone-100 py-28 lg:py-40">
+    <div class="container-x grid gap-16 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7 lg:col-start-6 lg:row-start-1">
+        <p data-reveal class="eyebrow text-clay">{t('reviews.kicker')}</p>
+        <Split text={t('reviews.title')} class="display mt-6 text-5xl sm:text-6xl lg:text-7xl" />
+        <div class="mt-14 grid gap-12 border-t border-ink/10 pt-12 md:grid-cols-2 md:gap-x-12 md:gap-y-14 lg:mt-16">
+          {featuredReviews.map((r) => (
+            <div data-reveal>
+              <ReviewCard review={r} locale={locale} showHome />
+            </div>
+          ))}
+        </div>
+      </div>
+      <figure class="lg:col-span-4 lg:row-start-1 lg:self-center">
+        <div data-reveal class="note-card mx-auto max-w-sm bg-[#f7f1ea] p-3 shadow-[0_30px_60px_-25px_rgba(22,25,27,0.35)] lg:max-w-none">
+          <Image src={guestNote} alt={noteTranscript} widths={[400, 700, 1000]} sizes="(min-width:1024px) 30vw, 90vw" class="h-auto w-full" />
+        </div>
+        <figcaption data-reveal class="mx-auto mt-8 max-w-sm text-center text-sm text-muted lg:max-w-none">
+          <span class="font-serif text-lg italic text-ink">{t('reviews.note')}</span><br />
+          {noteFrom[locale]}
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ISLAND -->
+  <section class="relative overflow-hidden bg-sea-deep text-stone-50">
+    <div class="absolute inset-0 overflow-hidden">
+      <div data-parallax="10" class="absolute -inset-y-[12%] inset-x-0">
+        <Image src={islandImage} alt="" widths={[828, 1280, 1920]} sizes="100vw" class="h-full w-full object-cover opacity-60" />
+      </div>
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-r from-sea-deep via-sea-deep/70 to-transparent"></div>
+    <div class="container-x relative py-32 lg:py-48">
+      <div class="max-w-2xl">
+        <p data-reveal class="eyebrow text-stone-300">{t('home.island.kicker')}</p>
+        <Split text={t('home.island.title')} class="display mt-6 text-5xl sm:text-6xl lg:text-7xl" />
+        <p data-reveal class="mt-8 max-w-lg text-lg leading-relaxed text-stone-200/85">{t('home.island.body')}</p>
+        <a data-reveal href={localizePath('/leros/', locale)} class="btn btn-ghost mt-10 text-stone-50">
+          {t('home.island.cta')} <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+    <div class="relative overflow-hidden border-t border-stone-50/10 py-8">
+      <p data-marquee class="display whitespace-nowrap text-6xl text-stone-50/15 italic lg:text-8xl" aria-hidden="true">
+        {[...places, ...places].map((p) => <span class="mx-8">{p} <span class="text-clay/60 not-italic">·</span></span>)}
+      </p>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="py-28 lg:py-40">
+    <div class="container-x text-center">
+      <p data-reveal class="eyebrow text-clay">Palatino Luxury Homes</p>
+      <Split text={t('home.final.title')} class="display mx-auto mt-6 max-w-4xl text-5xl sm:text-6xl lg:text-8xl" />
+      <p data-reveal class="mx-auto mt-8 max-w-lg text-lg text-muted">{t('home.final.body')}</p>
+      <div data-reveal class="mt-12 flex flex-wrap justify-center gap-3">
+        <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay">
+          {t('nav.book')} <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href={localizePath('/contact/', locale)} class="btn btn-ghost">{t('nav.contact')}</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero-video {
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .hero-video.is-playing {
+    opacity: 1;
+  }
+  .note-card {
+    rotate: -2deg;
+  }
+  /* Desktop: video shown in a portrait window near its native resolution
+     (the source reel is only 1080 px wide, too soft to stretch full-screen). */
+  .hero-backdrop img {
+    filter: blur(48px) saturate(1.1) brightness(0.42);
+    transform: scale(1.25);
+  }
+  @media (min-width: 1024px) {
+    .hero-frame {
+      inset: auto;
+      top: calc(50% + 2.5rem);
+      right: max(4rem, 7vw);
+      height: min(68vh, 46rem);
+      aspect-ratio: 3 / 4;
+      translate: 0 -50%;
+      outline: 1px solid rgb(236 217 160 / 0.35);
+      outline-offset: 14px;
+    }
+    .hero-frame [data-hero-media] {
+      scale: 1.1;
+    }
+  }
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    animation: scrollLine 2.4s var(--ease-in-out-quart) infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: translateY(-100%); }
+    50% { transform: translateY(0); }
+    100% { transform: translateY(100%); }
+  }
+  .hover-img {
+    opacity: 0;
+    transform: scale(1.06);
+    transition:
+      opacity 0.9s ease,
+      transform 1.6s var(--ease-out-expo);
+  }
+  @media (hover: hover) {
+    .residence:hover .hover-img {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+</style>
+
+<script>
+  function initHeroVideo() {
+    const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+    if (!video) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const saveData = (navigator as any).connection?.saveData;
+    if (reduce || saveData) return; // poster image stays
+
+    const landscape = window.matchMedia('(min-aspect-ratio: 1/1)');
+    const pick = () => {
+      const src = landscape.matches ? video.dataset.srcLandscape! : video.dataset.srcPortrait!;
+      if (video.getAttribute('src') === src) return;
+      video.classList.remove('is-playing');
+      video.src = src;
+      video.load();
+      video.play().catch(() => {});
+    };
+    video.addEventListener('playing', () => video.classList.add('is-playing'));
+    let resizeTimer: number | undefined;
+    const onResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(pick, 250);
+    };
+    landscape.addEventListener('change', pick);
+    window.addEventListener('resize', onResize);
+    pick();
+
+    // Pause when the hero is off-screen to save battery
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()));
+    io.observe(video);
+    document.addEventListener('astro:before-swap', () => {
+      io.disconnect();
+      landscape.removeEventListener('change', pick);
+      window.removeEventListener('resize', onResize);
+    }, { once: true });
+  }
+  document.addEventListener('astro:page-load', initHeroVideo);
+</script>

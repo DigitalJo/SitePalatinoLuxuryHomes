@@ -1,0 +1,10 @@
+---
+import LerosPage from '../../views/LerosPage.astro';
+import type { Locale } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return [{ params: { locale: 'el' } }, { params: { locale: 'tr' } }];
+}
+const locale = Astro.params.locale as Locale;
+---
+<LerosPage locale={locale} />

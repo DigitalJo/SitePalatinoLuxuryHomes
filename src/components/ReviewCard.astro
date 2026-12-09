@@ -1,0 +1,34 @@
+---
+import type { Review } from '../data/reviews';
+import { homes } from '../data/homes';
+import { useTranslations, localeMeta, type Locale, type UIKey } from '../i18n/ui';
+
+interface Props {
+  review: Review;
+  locale: Locale;
+  showHome?: boolean;
+  tone?: 'light' | 'dark';
+}
+const { review, locale, showHome = false, tone = 'light' } = Astro.props;
+const t = useTranslations(locale);
+const home = homes.find((h) => h.slug === review.home);
+const date = review.date ? new Intl.DateTimeFormat(localeMeta[locale].htmlLang, { month: 'long', year: 'numeric' }).format(new Date(review.date)) : '';
+const outOf = review.source === 'Airbnb' ? 5 : 10;
+const translated = review.lang !== locale;
+const score = (Number.isInteger(review.score) ? `${review.score}` : review.score.toFixed(1)) + (outOf === 5 ? '★' : '');
+---
+
+<figure class:list={['flex h-full flex-col', tone === 'dark' ? 'text-stone-50' : 'text-ink']}>
+  <p class:list={['display text-5xl leading-none', tone === 'dark' ? 'text-gold' : 'text-clay']} aria-hidden="true">“</p>
+  <blockquote class="mt-2 flex-1 font-serif text-xl leading-snug lg:text-[1.45rem]" lang={translated ? undefined : review.lang}>
+    {review.text[locale]}
+  </blockquote>
+  <figcaption class:list={['mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs', tone === 'dark' ? 'text-stone-300/75' : 'text-muted']}>
+    <span class:list={['inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 font-semibold', tone === 'dark' ? 'bg-stone-50/10 text-stone-50' : 'bg-ink text-stone-50']}>
+      {score}<span class="sr-only">/{outOf}</span>
+    </span>
+    <span>{review.source}{date && ` · ${date}`}</span>
+    {showHome && home && <span class="w-full font-semibold uppercase tracking-[0.18em] text-[0.62rem]">{home.name[locale]}</span>}
+    {translated && <span class="w-full italic opacity-80">{t(`reviews.from.${review.lang}` as UIKey)}</span>}
+  </figcaption>
+</figure>

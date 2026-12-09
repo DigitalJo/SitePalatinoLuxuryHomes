@@ -1,0 +1,73 @@
+---
+import Logo from './Logo.astro';
+import { locales, localeMeta, localizePath, unlocalizePath, useTranslations, CONTACT, PROFILES, BOOKING_URL, type Locale } from '../i18n/ui';
+import { homes } from '../data/homes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const basePath = unlocalizePath(Astro.url.pathname);
+const year = new Date().getFullYear();
+---
+
+<footer class="grain relative overflow-hidden bg-ink text-stone-100">
+  <div class="container-x relative pb-10 pt-24 lg:pt-32">
+    <div class="grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-5">
+        <Logo variant="stacked" class="w-52 [--logo-color:var(--color-gold)] lg:w-60" />
+        <p class="mt-8 max-w-sm font-serif text-2xl leading-snug text-stone-300 italic">
+          {t('footer.tagline')}
+        </p>
+        <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay mt-10">
+          {t('nav.book')} <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="grid gap-10 sm:grid-cols-3 lg:col-span-7">
+        <div>
+          <p class="eyebrow text-stone-300/60">{t('nav.homes')}</p>
+          <ul class="mt-5 space-y-3 text-sm">
+            {homes.map((h) => (
+              <li><a class="link-underline" href={localizePath(`/homes/${h.slug}/`, locale)}>{h.name[locale]}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow text-stone-300/60">{t('nav.contact')}</p>
+          <ul class="mt-5 space-y-3 text-sm">
+            <li><a class="link-underline" href={CONTACT.phoneHref}>{CONTACT.phoneDisplay}</a></li>
+            <li><a class="link-underline break-all" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+            <li><a class="link-underline" href={CONTACT.whatsapp} target="_blank" rel="noopener">WhatsApp</a></li>
+            <li><a class="link-underline" href={CONTACT.instagram} target="_blank" rel="noopener">Instagram</a></li>
+            {(['alinda', 'kokkali'] as const).map((k) => (
+              <li><a class="link-underline" href={PROFILES[k].url} target="_blank" rel="noopener">Google Maps · {PROFILES[k].place[locale]}</a></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow text-stone-300/60">{t('footer.language')}</p>
+          <ul class="mt-5 space-y-3 text-sm">
+            {locales.map((l) => (
+              <li>
+                <a href={localizePath(basePath, l)} hreflang={l} lang={l} data-astro-reload class:list={['link-underline', l === locale ? 'text-stone-50' : 'text-stone-300/70']}>
+                  {localeMeta[l].label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="display pointer-events-none mt-24 select-none text-center text-[18vw] leading-none text-stone-50/[0.04] lg:text-[15vw]" aria-hidden="true">
+      Palatino
+    </p>
+
+    <div class="mt-6 flex flex-col justify-between gap-3 border-t border-stone-50/10 pt-8 text-xs text-stone-300/60 sm:flex-row">
+      <p>© {year} Palatino Luxury Homes. {t('footer.rights')}</p>
+      <p>Leros · Dodecanese · Greece</p>
+    </div>
+  </div>
+</footer>

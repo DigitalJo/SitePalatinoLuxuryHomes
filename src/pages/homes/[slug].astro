@@ -1,0 +1,10 @@
+---
+import HomeDetail from '../../views/HomeDetail.astro';
+import { homes, type Home } from '../../data/homes';
+
+export function getStaticPaths() {
+  return homes.map((home) => ({ params: { slug: home.slug }, props: { home } }));
+}
+const { home } = Astro.props as { home: Home };
+---
+<HomeDetail locale="en" home={home} />

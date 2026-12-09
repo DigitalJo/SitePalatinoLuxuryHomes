@@ -1,0 +1,203 @@
+---
+import Logo from './Logo.astro';
+import { locales, localeMeta, localizePath, unlocalizePath, useTranslations, BOOKING_URL, type Locale } from '../i18n/ui';
+import { homes } from '../data/homes';
+
+interface Props {
+  locale: Locale;
+  onDark?: boolean;
+}
+const { locale, onDark = false } = Astro.props;
+const t = useTranslations(locale);
+const basePath = unlocalizePath(Astro.url.pathname);
+const nav = [
+  { href: localizePath('/#residences', locale), label: t('nav.homes') },
+  { href: localizePath('/leros/', locale), label: t('nav.leros') },
+  { href: localizePath('/contact/', locale), label: t('nav.contact') },
+];
+const current = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<header
+  data-header
+  data-on-dark={onDark ? 'true' : 'false'}
+  class:list={['site-header fixed inset-x-0 top-0 z-50', onDark && 'is-light']}
+>
+  <div class="container-x flex h-20 items-center justify-between gap-6 lg:h-24">
+    <a href={localizePath('/', locale)} class="relative z-10 shrink-0" aria-label="Palatino Luxury Homes">
+      <Logo />
+    </a>
+
+    <nav class="hidden items-center gap-10 lg:flex" aria-label="Primary">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            class="link-underline pb-1 text-[0.72rem] font-semibold uppercase tracking-[0.22em]"
+            aria-current={current === item.href.replace(/\/$/, '') ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="relative z-10 flex items-center gap-3 sm:gap-5">
+      <div class="lang hidden items-center gap-1 text-[0.7rem] font-semibold tracking-[0.18em] sm:flex">
+        {
+          locales.map((l, i) => (
+            <>
+              {i > 0 && <span class="opacity-30">/</span>}
+              <a
+                href={localizePath(basePath, l)}
+                hreflang={l}
+                lang={l}
+                class:list={['px-1 py-1 transition-opacity', l === locale ? 'opacity-100' : 'opacity-45 hover:opacity-100']}
+                aria-current={l === locale ? 'true' : undefined}
+                title={localeMeta[l].label}
+                data-astro-reload
+              >
+                {localeMeta[l].short}
+              </a>
+            </>
+          ))
+        }
+      </div>
+      <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay hidden !px-6 !py-3.5 md:inline-flex">
+        {t('nav.book')}
+      </a>
+      <button
+        type="button"
+        class="menu-toggle grid h-11 w-11 place-items-center lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="sr-only">{t('nav.menu')}</span>
+        <span class="relative block h-3 w-6" aria-hidden="true">
+          <span class="bar absolute left-0 top-0 block h-px w-full bg-current transition-transform duration-500"></span>
+          <span class="bar absolute bottom-0 left-0 block h-px w-full bg-current transition-transform duration-500"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div
+    id="mobile-menu"
+    class="mobile-menu fixed inset-0 -z-0 flex flex-col bg-ink text-stone-50 lg:hidden"
+    data-mobile-menu
+    inert
+  >
+    <div class="container-x flex flex-1 flex-col justify-between pb-10 pt-32">
+      <nav class="flex flex-col gap-2" aria-label="Mobile">
+        <a href={localizePath('/', locale)} class="menu-item display text-5xl">Palatino</a>
+        {homes.map((h) => (
+          <a href={localizePath(`/homes/${h.slug}/`, locale)} class="menu-item display text-4xl text-stone-300 sm:text-5xl">
+            {h.name[locale]}
+          </a>
+        ))}
+        {nav.slice(1).map((item) => (
+          <a href={item.href} class="menu-item display text-4xl sm:text-5xl">{item.label}</a>
+        ))}
+      </nav>
+      <div class="menu-item flex flex-col gap-6">
+        <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay self-start">{t('nav.book')}</a>
+        <div class="flex gap-4 text-xs font-semibold tracking-[0.2em]">
+          {locales.map((l) => (
+            <a href={localizePath(basePath, l)} hreflang={l} lang={l} data-astro-reload class:list={[l === locale ? 'opacity-100' : 'opacity-50']}>
+              {localeMeta[l].label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    color: var(--color-ink);
+    --logo-color: var(--color-gold-deep);
+    transition:
+      transform 0.7s var(--ease-out-expo),
+      background-color 0.5s ease,
+      color 0.5s ease,
+      backdrop-filter 0.5s ease;
+  }
+  .site-header.is-light {
+    color: var(--color-stone-50);
+    --logo-color: var(--color-gold);
+  }
+  .site-header.is-scrolled {
+    background: color-mix(in oklab, var(--color-stone-50) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--color-ink) 8%, transparent);
+  }
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+  .mobile-menu {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.9s var(--ease-in-out-quart);
+  }
+  .mobile-menu .menu-item {
+    opacity: 0;
+    transform: translateY(30px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.9s var(--ease-out-expo);
+  }
+  :global(html.menu-open) .mobile-menu {
+    clip-path: inset(0 0 0 0);
+  }
+  :global(html.menu-open) .mobile-menu .menu-item {
+    opacity: 1;
+    transform: none;
+  }
+  :global(html.menu-open) .site-header {
+    color: var(--color-stone-50);
+    --logo-color: var(--color-gold);
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  :global(html.menu-open) .menu-toggle .bar:first-child {
+    transform: translateY(5.5px) rotate(45deg);
+  }
+  :global(html.menu-open) .menu-toggle .bar:last-child {
+    transform: translateY(-5.5px) rotate(-45deg);
+  }
+  .mobile-menu .menu-item:nth-child(2) { transition-delay: 0.08s; }
+  .mobile-menu .menu-item:nth-child(3) { transition-delay: 0.14s; }
+  .mobile-menu .menu-item:nth-child(4) { transition-delay: 0.2s; }
+  .mobile-menu .menu-item:nth-child(5) { transition-delay: 0.26s; }
+  .mobile-menu .menu-item:nth-child(6) { transition-delay: 0.32s; }
+</style>
+
+<script>
+  function setupMenu() {
+    const btn = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+    const menu = document.querySelector<HTMLElement>('[data-mobile-menu]');
+    if (!btn || !menu || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    const set = (open: boolean) => {
+      document.documentElement.classList.toggle('menu-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) menu.removeAttribute('inert');
+      else menu.setAttribute('inert', '');
+      const lenis = (window as any).__lenis;
+      open ? lenis?.stop() : lenis?.start();
+    };
+    btn.addEventListener('click', () => set(!document.documentElement.classList.contains('menu-open')));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) set(false);
+    });
+    document.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
+  }
+  document.addEventListener('astro:page-load', setupMenu);
+  document.addEventListener('astro:before-swap', () => {
+    document.documentElement.classList.remove('menu-open');
+    (window as any).__lenis?.start();
+  });
+</script>

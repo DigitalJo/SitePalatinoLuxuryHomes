@@ -1,0 +1,35 @@
+# Palatino Luxury Homes: static Astro site (Apache)
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# --- Old WordPress URLs -> new pages (permanent) -------------------------
+RedirectMatch 301 ^/el/home/?$ /el/
+RedirectMatch 301 ^/en/home-6/?$ /
+RedirectMatch 301 ^/en/?$ /
+RedirectMatch 301 ^/el/houses-kokkali/?$ /el/homes/villa-kokkali/
+RedirectMatch 301 ^/el/house-alinda-1/?$ /el/homes/alinda-suite/
+RedirectMatch 301 ^/el/μεγάλο-σπίτι-άλιντα-2/?$ /el/homes/alinda-beach-house/
+RedirectMatch 301 ^/(el/|tr/)?homes/alinda-house/?$ /$1homes/alinda-beach-house/
+
+# --- Compression ---------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml text/plain application/xml
+</IfModule>
+
+# --- Caching -------------------------------------------------------------
+<IfModule mod_headers.c>
+  # Hashed build assets never change
+  <If "%{REQUEST_URI} =~ m#^/_astro/#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <FilesMatch "\.(mp4|jpg|jpeg|png|webp|avif|woff2|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

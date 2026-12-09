@@ -1,0 +1,46 @@
+# Palatino Luxury Homes: website
+
+Astro 7 · React islands · Tailwind 4 · GSAP + Lenis · EN / EL / TR
+
+## Run
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static output in dist/
+```
+
+Requires Node ≥ 22.23.4 (developed on Node 26 LTS).
+
+## Structure
+
+| Path | What |
+| --- | --- |
+| `src/i18n/ui.ts` | All interface text in English, Greek, Turkish; booking URL; contact details |
+| `src/data/homes.ts` | The three residences: names, stories, amenities, stats (per language) |
+| `src/data/leros.ts` | Leros page content (per language) |
+| `src/assets/homes/<slug>/` | Curated photos; sorted by filename (01, 02, …). `01` is the cover |
+| `src/views/` | Page templates shared by all languages |
+| `src/pages/` | Routes: `/` (EN), `/el/…`, `/tr/…` |
+| `src/scripts/motion.ts` | Smooth scroll, reveal and parallax animations |
+| `src/components/Gallery.tsx` | Mosaic gallery + lightbox (React island) |
+| `public/brand/` | Logo (emblem, wordmark, full) from the official FullLogo_Transparent.png |
+| `public/video/` | Hero videos + poster frames |
+
+## URLs
+
+- `/`, `/el/`, `/tr/`: home
+- `/homes/villa-kokkali/`, `/homes/alinda-beach-house/`, `/homes/alinda-suite/`
+- `/leros/`, `/contact/`
+- Old WordPress URLs redirect to the new ones (see `redirects` in `astro.config.mjs`).
+
+## Booking
+
+All "Book" buttons open Smoobu: https://booking.smoobu.com/9A1822721
+
+## To do before launch
+
+- Turkish copy: have a native speaker review `ui.ts`, `homes.ts`, `leros.ts`.
+- Property names: Villa Kokkali / Alinda Beach House / Alinda Beach Suite. Keep them identical on Booking, Airbnb and Google.
+- Hero video: `public/video/` (landscape crop for desktop, portrait for phones, both cut above the reel's burned-in "Summer in Leros" caption). For a full-frame version, export the reel again without the text.
+- Optional: EmDash CMS (requires server output + Node adapter/SQLite or Cloudflare).

@@ -1,0 +1,14 @@
+---
+import HomeDetail from '../../../views/HomeDetail.astro';
+import { homes, type Home } from '../../../data/homes';
+import type { Locale } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return (['el', 'tr'] as const).flatMap((locale) =>
+    homes.map((home) => ({ params: { locale, slug: home.slug }, props: { home } })),
+  );
+}
+const locale = Astro.params.locale as Locale;
+const { home } = Astro.props as { home: Home };
+---
+<HomeDetail locale={locale} home={home} />

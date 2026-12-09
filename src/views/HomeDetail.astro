@@ -1,0 +1,257 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import { seo } from '../data/seo';
+import Split from '../components/Split.astro';
+import Gallery, { type GalleryImage } from '../components/Gallery';
+import { homes, type Home } from '../data/homes';
+import ReviewCard from '../components/ReviewCard.astro';
+import { reviewsFor, type ReviewHome } from '../data/reviews';
+import { localizePath, useTranslations, BOOKING_URL, CONTACT, PROFILES, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  home: Home;
+}
+const { locale, home } = Astro.props;
+const t = useTranslations(locale);
+const name = home.name[locale];
+const others = homes.filter((h) => h.slug !== home.slug);
+const homeReviews = reviewsFor(home.slug as ReviewHome);
+
+const gallery: GalleryImage[] = await Promise.all(
+  home.images.map(async (src, i) => {
+    const thumb = await getImage({ src, widths: [480, 800, 1200], format: 'webp', quality: 72 });
+    const full = await getImage({ src, width: Math.min(2200, src.width), format: 'webp', quality: 80 });
+    return {
+      thumb: thumb.src,
+      thumbSrcset: thumb.srcSet.attribute,
+      full: full.src,
+      width: src.width,
+      height: src.height,
+      alt: `${name}: ${i + 1}`,
+    };
+  }),
+);
+
+const profile = PROFILES[home.profile];
+const mapsUrl = profile.url;
+const featureImages = [home.images[1], home.images[2]];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'VacationRental',
+  name,
+  description: home.summary[locale],
+  url: new URL(localizePath(`/homes/${home.slug}/`, locale), Astro.site).href,
+  image: gallery.slice(0, 6).map((g) => new URL(g.full, Astro.site).href),
+  address: { '@type': 'PostalAddress', addressLocality: `${profile.place.en}, Leros`, postalCode: profile.postalCode, addressRegion: 'Dodecanese', addressCountry: 'GR' },
+  geo: { '@type': 'GeoCoordinates', latitude: profile.lat, longitude: profile.lng },
+  hasMap: profile.url,
+  sameAs: [profile.url],
+  telephone: CONTACT.phoneHref.replace('tel:', ''),
+  containsPlace: {
+    '@type': 'Accommodation',
+    occupancy: { '@type': 'QuantitativeValue', maxValue: home.stats.guests },
+    numberOfBedrooms: home.stats.bedrooms,
+    numberOfBathroomsTotal: home.stats.bathrooms,
+    floorSize: { '@type': 'QuantitativeValue', value: home.stats.sqm, unitCode: 'MTK' },
+    amenityFeature: home.amenities.en.map((a) => ({ '@type': 'LocationFeatureSpecification', name: a, value: true })),
+  },
+};
+---
+
+<Layout title={seo[home.slug as keyof typeof seo][locale].title} description={seo[home.slug as keyof typeof seo][locale].description} locale={locale} image={home.images[home.cover]} headerOnDark jsonLd={jsonLd}>
+  <!-- HERO -->
+  <section data-hero class="relative h-[100svh] min-h-[620px] overflow-hidden bg-ink text-stone-50">
+    <div data-hero-media class="absolute inset-0">
+      <Image
+        src={home.images[home.cover]}
+        alt={name}
+        widths={[828, 1280, 1920, 2560]}
+        sizes="100vw"
+        loading="eager"
+        fetchpriority="high"
+        class="h-full w-full object-cover"
+        transition:name={`home-${home.slug}`}
+      />
+    </div>
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/50 via-transparent to-ink/80"></div>
+    <div data-hero-content class="container-x relative flex h-full flex-col justify-end pb-14 lg:pb-20">
+      <p data-hero-fade class="eyebrow mb-6 text-stone-200/90">{home.area[locale]}</p>
+      <Split as="h1" text={name} class="display text-[14vw] sm:text-[10vw] lg:text-[8vw] 2xl:text-[8.5rem]" />
+      <p data-hero-fade class="mt-8 max-w-2xl font-serif text-2xl leading-snug text-stone-100/90 italic lg:text-3xl">{home.tagline[locale]}</p>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <section class="border-b border-ink/10 bg-stone-100">
+    <div class="container-x">
+      <dl class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+        {[
+          { k: t('stat.area'), v: `${home.stats.sqm}`, s: 'm²' },
+          { k: t('stat.guests'), v: home.stats.guestsDisplay ?? `${home.stats.guests}`, s: '' },
+          { k: t('stat.bedrooms'), v: `${home.stats.bedrooms}`, s: '' },
+          { k: t('stat.bathrooms'), v: `${home.stats.bathrooms}`, s: '' },
+          { k: t('stat.toBeach'), v: home.stats.beach[locale], s: '' },
+        ].map((s, i) => (
+          <div data-reveal class:list={['py-8 lg:py-10', i > 0 && 'lg:border-l lg:border-ink/10 lg:pl-8', i % 2 === 1 && 'border-l border-ink/10 pl-6 sm:border-l-0 sm:pl-0 lg:border-l lg:pl-8']}>
+            <dt class="eyebrow text-[0.62rem] text-muted">{s.k}</dt>
+            <dd class="display mt-3 text-4xl lg:text-5xl">{s.v}{s.s && <span class="ml-1 text-2xl text-clay">{s.s}</span>}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section class="py-24 lg:py-40">
+    <div class="container-x grid gap-16 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="lg:sticky lg:top-32">
+          <p data-reveal class="eyebrow text-clay">{t('home.page.overview')}</p>
+          <p data-reveal class="mt-6 font-serif text-2xl leading-snug lg:text-[1.9rem]">{home.summary[locale]}</p>
+        </div>
+      </div>
+      <div class="space-y-8 text-lg leading-relaxed text-ink-soft lg:col-span-7 lg:col-start-6">
+        {home.story[locale].map((p, i) => (
+          <p data-reveal class:list={[i === 0 && 'first-letter:float-left first-letter:mr-3 first-letter:font-serif first-letter:text-[5.2rem] first-letter:leading-[0.8] first-letter:text-clay']}>{p}</p>
+        ))}
+        <div class="grid grid-cols-2 gap-4 pt-8">
+          {featureImages.map((img, i) => (
+            <div data-reveal-img class:list={['overflow-hidden', i === 1 && 'mt-16']}>
+              <Image src={img} alt={name} widths={[400, 700, 1000]} sizes="(min-width:1024px) 28vw, 50vw" class="aspect-[3/4] h-full w-full object-cover" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS -->
+  <section class="bg-ink py-24 text-stone-50 lg:py-32">
+    <div class="container-x">
+      <p data-reveal class="eyebrow text-stone-300/70">{t('home.page.highlights')}</p>
+      <div class="mt-12 grid gap-px overflow-hidden bg-stone-50/10 md:grid-cols-3">
+        {home.highlights[locale].map((h, i) => (
+          <div data-reveal class="bg-ink p-8 lg:p-12">
+            <p class="font-serif text-xl text-clay italic">0{i + 1}</p>
+            <h3 class="display mt-8 text-4xl">{h.title}</h3>
+            <p class="mt-4 max-w-xs text-stone-300/85">{h.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="py-24 lg:py-36" id="gallery">
+    <div class="container-x">
+      <div class="mb-14 flex items-end justify-between gap-6">
+        <Split text={t('home.page.gallery')} class="display text-5xl sm:text-6xl lg:text-7xl" />
+        <p data-reveal class="display text-3xl text-muted italic">{String(home.images.length).padStart(2, '0')}</p>
+      </div>
+      <Gallery
+        client:visible
+        images={gallery}
+        labels={{ close: t('lightbox.close'), prev: t('lightbox.prev'), next: t('lightbox.next'), viewAll: t('home.page.viewAll') }}
+      />
+    </div>
+  </section>
+
+  <!-- AMENITIES + LOCATION -->
+  <section class="border-t border-ink/10 bg-stone-100 py-24 lg:py-36">
+    <div class="container-x grid gap-20 lg:grid-cols-12">
+      <div class="lg:col-span-7">
+        <p data-reveal class="eyebrow text-clay">{t('home.page.amenities')}</p>
+        <ul class="mt-10 grid gap-x-10 sm:grid-cols-2">
+          {home.amenities[locale].map((a) => (
+            <li data-reveal class="flex items-center gap-4 border-b border-ink/10 py-4">
+              <span class="h-1.5 w-1.5 shrink-0 rotate-45 bg-clay" aria-hidden="true"></span>
+              <span>{a}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="lg:col-span-4 lg:col-start-9">
+        <p data-reveal class="eyebrow text-clay">{t('home.page.location')}</p>
+        <p data-reveal class="mt-10 font-serif text-2xl leading-snug italic">{home.location[locale]}</p>
+        <ul class="mt-8 space-y-3 text-muted">
+          {home.nearby[locale].map((n) => <li data-reveal>{n}</li>)}
+        </ul>
+        <a data-reveal href={mapsUrl} target="_blank" rel="noopener" class="btn btn-ghost mt-10">
+          {t('home.page.directions')} <span class="btn-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUEST REVIEWS -->
+  {homeReviews.length > 0 && (
+    <section class="py-24 lg:py-36">
+      <div class="container-x">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p data-reveal class="eyebrow text-clay">{t('reviews.kicker')}</p>
+            <h2 data-reveal class="display mt-5 text-5xl lg:text-6xl">{t('reviews.homeTitle')}</h2>
+          </div>
+        </div>
+        <div class="mt-14 grid gap-12 border-t border-ink/10 pt-12 md:grid-cols-2 md:gap-x-16 lg:gap-x-24">
+          {homeReviews.map((r) => (
+            <div data-reveal>
+              <ReviewCard review={r} locale={locale} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- BOOK -->
+  <section class="relative overflow-hidden bg-sea-deep text-stone-50">
+    <div class="absolute inset-0 overflow-hidden">
+      <div data-parallax="8" class="absolute -inset-y-[10%] inset-x-0">
+        <Image src={home.images[home.hover]} alt="" widths={[828, 1280, 1920]} sizes="100vw" class="h-full w-full object-cover opacity-35" />
+      </div>
+    </div>
+    <div class="container-x relative py-28 text-center lg:py-40">
+      <p data-reveal class="eyebrow text-stone-300">{t('home.page.bookTitle')}</p>
+      <Split text={name} class="display mx-auto mt-6 text-5xl sm:text-7xl lg:text-8xl" />
+      <p data-reveal class="mx-auto mt-8 max-w-md text-lg text-stone-200/85">{t('home.page.bookBody')}</p>
+      <div data-reveal class="mt-12 flex flex-wrap justify-center gap-3">
+        <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay">
+          {t('nav.book')} <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+        <a href={CONTACT.whatsapp} target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- OTHERS -->
+  <section class="py-24 lg:py-36">
+    <div class="container-x">
+      <p data-reveal class="eyebrow text-clay">{t('home.page.others')}</p>
+      <div class="mt-12 grid gap-10 md:grid-cols-2">
+        {others.map((h) => (
+          <a href={localizePath(`/homes/${h.slug}/`, locale)} class="group block">
+            <div data-reveal-img class="overflow-hidden">
+              <Image src={h.images[h.cover]} alt={h.name[locale]} widths={[600, 900, 1300]} sizes="(min-width:768px) 50vw, 100vw" class="aspect-[16/11] w-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]" transition:name={`home-${h.slug}`} />
+            </div>
+            <div class="mt-6 flex items-end justify-between gap-6">
+              <div>
+                <p class="eyebrow text-muted">{h.area[locale]}</p>
+                <h3 class="display mt-3 text-4xl lg:text-5xl">{h.name[locale]}</h3>
+              </div>
+              <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-ink/20 transition-all duration-500 group-hover:border-clay group-hover:bg-clay group-hover:text-stone-50" aria-hidden="true">→</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile sticky booking bar -->
+  <div class="sticky-book fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-stone-50/90 p-3 backdrop-blur-md md:hidden">
+    <a href={BOOKING_URL} target="_blank" rel="noopener" class="btn btn-clay w-full">{t('nav.book')} · {name}</a>
+  </div>
+</Layout>

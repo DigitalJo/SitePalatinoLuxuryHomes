@@ -1,0 +1,38 @@
+---
+/**
+ * Palatino brand logo (from the official FullLogo_Transparent.png).
+ * Rendered as CSS masks so the colour follows `--logo-color`
+ * (pale gold on dark backgrounds, deep gold on light ones).
+ *
+ * variant="lockup"  → emblem + wordmark side by side (header)
+ * variant="stacked" → full original stacked logo (footer)
+ */
+interface Props {
+  variant?: 'lockup' | 'stacked';
+  class?: string;
+}
+const { variant = 'lockup', class: cls = '' } = Astro.props;
+---
+
+{
+  variant === 'stacked' ? (
+    <span class:list={['logo-mask block aspect-[766/574]', cls]} style="--logo-src:url(/brand/logo-full.png)">
+      <span class="sr-only">Palatino Luxury Homes</span>
+    </span>
+  ) : (
+    <span class:list={['flex items-center gap-3 sm:gap-4', cls]}>
+      <span class="logo-mask block aspect-[404/390] h-12 lg:h-14" style="--logo-src:url(/brand/logo-emblem.png)" aria-hidden="true" />
+      <span class="logo-mask block aspect-[762/132] h-[1.7rem] lg:h-[2.05rem]" style="--logo-src:url(/brand/logo-wordmark.png)" aria-hidden="true" />
+      <span class="sr-only">Palatino Luxury Homes</span>
+    </span>
+  )
+}
+
+<style>
+  .logo-mask {
+    background-color: var(--logo-color, #9a7a3c);
+    -webkit-mask: var(--logo-src) center / contain no-repeat;
+    mask: var(--logo-src) center / contain no-repeat;
+    transition: background-color 0.5s ease;
+  }
+</style>
