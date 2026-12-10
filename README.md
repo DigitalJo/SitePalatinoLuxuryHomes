@@ -44,3 +44,11 @@ All "Book" buttons open Smoobu: https://booking.smoobu.com/9A1822721
 - Property names: Villa Kokkali / Alinda Beach House / Alinda Beach Suite. Keep them identical on Booking, Airbnb and Google.
 - Hero video: `public/video/` (landscape crop for desktop, portrait for phones, both cut above the reel's burned-in "Summer in Leros" caption). For a full-frame version, export the reel again without the text.
 - Optional: EmDash CMS (requires server output + Node adapter/SQLite or Cloudflare).
+
+## Hosting (Cloudflare Pages)
+
+Every push to `main` on GitHub is built and published by Cloudflare Pages.
+
+- Build command: `npm run build` · Output directory: `dist` · Node version: from `.node-version`
+- Redirects: `public/_redirects` · Headers: `public/_headers`
+- `public/.htaccess` is only used if the site is ever hosted on Apache again.

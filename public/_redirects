@@ -1,0 +1,20 @@
+# Cloudflare Pages redirects (permanent). Old WordPress URLs -> new pages.
+/el/home                 /el/                            301
+/el/home/                /el/                            301
+/en/home-6               /                               301
+/en/home-6/              /                               301
+/en                      /                               301
+/en/                     /                               301
+/el/houses-kokkali       /el/homes/villa-kokkali/        301
+/el/houses-kokkali/      /el/homes/villa-kokkali/        301
+/el/house-alinda-1       /el/homes/alinda-suite/         301
+/el/house-alinda-1/      /el/homes/alinda-suite/         301
+/el/%CE%BC%CE%B5%CE%B3%CE%AC%CE%BB%CE%BF-%CF%83%CF%80%CE%AF%CF%84%CE%B9-%CE%AC%CE%BB%CE%B9%CE%BD%CF%84%CE%B1-2      /el/homes/alinda-beach-house/   301
+/el/%CE%BC%CE%B5%CE%B3%CE%AC%CE%BB%CE%BF-%CF%83%CF%80%CE%AF%CF%84%CE%B9-%CE%AC%CE%BB%CE%B9%CE%BD%CF%84%CE%B1-2/     /el/homes/alinda-beach-house/   301
+# Renamed house
+/homes/alinda-house      /homes/alinda-beach-house/      301
+/homes/alinda-house/     /homes/alinda-beach-house/      301
+/el/homes/alinda-house   /el/homes/alinda-beach-house/   301
+/el/homes/alinda-house/  /el/homes/alinda-beach-house/   301
+/tr/homes/alinda-house   /tr/homes/alinda-beach-house/   301
+/tr/homes/alinda-house/  /tr/homes/alinda-beach-house/   301
