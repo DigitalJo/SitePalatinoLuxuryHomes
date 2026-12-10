@@ -17,6 +17,7 @@ export default defineConfig({
   redirects: {
     '/el/home': '/el/',
     '/en/home-6': '/',
+    '/en': '/',
     '/el/houses-kokkali': '/el/homes/villa-kokkali/',
     '/el/house-alinda-1': '/el/homes/alinda-suite/',
     '/el/μεγάλο-σπίτι-άλιντα-2': '/el/homes/alinda-beach-house/',
