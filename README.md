@@ -50,5 +50,5 @@ All "Book" buttons open Smoobu: https://booking.smoobu.com/9A1822721
 Every push to `main` on GitHub is built and published by Cloudflare Pages.
 
 - Build command: `npm run build` · Output directory: `dist` · Node version: from `.node-version`
-- Redirects: `redirects` in `astro.config.mjs` (Cloudflare turns them into 301s; do not add a `public/_redirects`, it causes duplicate-rule errors) · Headers: `public/_headers`
+- Redirects: real 301s live in `public/_redirects`; keep `redirects` in `astro.config.mjs` in sync (dev and fallback pages). `wrangler.jsonc` deploys `dist` as static assets, so Cloudflare no longer auto-adds the Astro adapter · Headers: `public/_headers`
 - `public/.htaccess` is only used if the site is ever hosted on Apache again.
