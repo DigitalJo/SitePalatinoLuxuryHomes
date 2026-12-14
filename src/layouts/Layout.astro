@@ -69,5 +69,9 @@ const fullTitle = title.includes('Palatino') ? title : `${title} | Palatino Luxu
     <script>
       import '../scripts/motion';
     </script>
+    {/* Cloudflare Web Analytics: cookieless, no consent banner needed */}
+    {import.meta.env.PROD && (
+      <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "315971a8311f4248beb50f1caa65d4d6"}'></script>
+    )}
   </body>
 </html>
