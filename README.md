@@ -25,7 +25,7 @@ Requires Node ≥ 22.23.4 (developed on Node 26 LTS).
 | `src/scripts/motion.ts` | Smooth scroll, reveal and parallax animations |
 | `src/components/Gallery.tsx` | Mosaic gallery + lightbox (React island) |
 | `public/brand/` | Logo (emblem, wordmark, full) from the official FullLogo_Transparent.png |
-| `public/video/` | Hero videos + poster frames |
+| `src/assets/hero/` | Home hero slideshow photos |
 
 ## URLs
 
@@ -42,7 +42,7 @@ All "Book" buttons open Smoobu: https://booking.smoobu.com/9A1822721
 
 - Turkish copy: have a native speaker review `ui.ts`, `homes.ts`, `leros.ts`.
 - Property names: Villa Kokkali / Alinda Beach House / Alinda Beach Suite. Keep them identical on Booking, Airbnb and Google.
-- Hero video: `public/video/` (landscape crop for desktop, portrait for phones, both cut above the reel's burned-in "Summer in Leros" caption). For a full-frame version, export the reel again without the text.
+- Hero slideshow: photos in `src/assets/hero/`, listed in `heroSlides` in `src/views/HomePage.astro` (the first loads first; `focus` sets the crop on phones). 6 s per slide, paused off-screen; reduced-motion visitors see a still.
 - Optional: EmDash CMS (requires server output + Node adapter/SQLite or Cloudflare).
 
 ## Hosting (Cloudflare Pages)

@@ -49,19 +49,8 @@ function initReveals() {
         .to('[data-hero] .split-line > span', { y: 0, duration: 1.5, stagger: 0.1 }, 0.35)
         .fromTo('[data-hero-fade]', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 1.2, stagger: 0.12 }, 0.9);
 
-      // Desktop: the video sits in a framed window (see HomePage.astro)
-      const framed = window.matchMedia('(min-width: 1024px)').matches;
-      if (framed) {
-        tl.fromTo(
-          '[data-hero-frame]',
-          { clipPath: 'inset(100% 0% 0% 0%)' },
-          { clipPath: 'inset(-20px -20px -20px -20px)', duration: 1.8, ease: 'expo.inOut' },
-          0,
-        );
-      }
-
       gsap.to('[data-hero-media]', {
-        yPercent: framed ? 4 : 14,
+        yPercent: 14,
         ease: 'none',
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
       });

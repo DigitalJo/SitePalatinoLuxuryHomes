@@ -7,6 +7,12 @@ import { homes, nightImages } from '../data/homes';
 import ReviewCard from '../components/ReviewCard.astro';
 import { featuredReviews, guestNote as note } from '../data/reviews';
 import guestNote from '../assets/reviews/guest-note.jpg';
+import slideBay from '../assets/hero/01-bay-sailboats.jpg';
+import slideChapel from '../assets/hero/02-sea-chapel.jpg';
+import slideCastle from '../assets/hero/03-platanos-castle.jpg';
+import slideHarbour from '../assets/hero/04-lakki-harbour.jpg';
+import slideSunset from '../assets/hero/05-sunset.jpg';
+import slideMoon from '../assets/hero/06-moonrise.jpg';
 const noteTranscript = note.transcript;
 const noteFrom = note.from;
 import { localizePath, useTranslations, BOOKING_URL, CONTACT, PROFILES, type Locale } from '../i18n/ui';
@@ -26,6 +32,16 @@ const titleLines: Record<Locale, string> = {
   el: 'Ιδιωτικές κατοικίες|δίπλα στο Αιγαίο',
   tr: 'Ege kıyısında|özel evler',
 };
+
+// Hero slideshow: first slide loads immediately; focus = crop point on narrow (phone) screens
+const heroSlides = [
+  { src: slideBay, focus: '45% 60%' },
+  { src: slideChapel, focus: '55% 55%' },
+  { src: slideCastle, focus: '72% 35%' },
+  { src: slideHarbour, focus: '40% 65%' },
+  { src: slideSunset, focus: '62% 55%' },
+  { src: slideMoon, focus: '55% 55%' },
+];
 
 const places = ['Alinda', 'Kokkali', 'Agia Marina', 'Panteli', 'Platanos', 'Lakki', 'Xirokampos', 'Partheni'];
 
@@ -52,33 +68,27 @@ const jsonLd = {
 <Layout title={seo.home[locale].title} description={seo.home[locale].description} locale={locale} headerOnDark jsonLd={jsonLd}>
   <!-- HERO -->
   <section data-hero class="relative h-[100svh] min-h-[620px] overflow-hidden bg-ink text-stone-50">
-    <!-- Desktop backdrop: blurred, darkened still behind the framed video -->
-    <div class="hero-backdrop absolute inset-0 hidden lg:block" aria-hidden="true">
-      <img src="/video/hero-landscape.jpg" alt="" class="h-full w-full object-cover" />
-    </div>
-
-    <!-- Phones/tablets: full-bleed video. Desktop: framed window at near-native size -->
-    <div data-hero-frame class="hero-frame absolute inset-0 overflow-hidden">
-      <div data-hero-media class="absolute inset-0">
-        <picture>
-          <source media="(min-aspect-ratio: 1/1)" srcset="/video/hero-landscape.jpg" />
-          <img src="/video/hero-portrait.jpg" alt="" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high" />
-        </picture>
-        <video
-          data-hero-video
-          data-src-landscape="/video/hero-landscape.mp4"
-          data-src-portrait="/video/hero-portrait.mp4"
-          class="hero-video absolute inset-0 h-full w-full object-cover"
-          muted
-          loop
-          playsinline
-          preload="none"
-          aria-hidden="true"
-          tabindex="-1"
-        ></video>
+    <!-- Full-bleed crossfading slideshow of Leros (decorative) -->
+    <div class="absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div data-hero-media data-hero-slides class="absolute inset-0">
+        {heroSlides.map((s, i) => (
+          <div class:list={['hero-slide absolute inset-0', i === 0 && 'is-active']}>
+            <Image
+              src={s.src}
+              alt=""
+              widths={[640, 960, 1280, 1600, 2000]}
+              sizes="100vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'low'}
+              class="hero-img h-full w-full object-cover"
+              style={`object-position:${s.focus}`}
+            />
+          </div>
+        ))}
       </div>
     </div>
-    <div class="absolute inset-0 bg-gradient-to-b from-ink/55 via-ink/10 to-ink/75 lg:hidden"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-ink/50 via-ink/35 to-ink/80 lg:bg-gradient-to-r lg:from-ink/70 lg:via-ink/25 lg:to-ink/5"></div>
+    <div class="absolute inset-x-0 bottom-0 hidden h-1/3 bg-gradient-to-t from-ink/50 to-transparent lg:block"></div>
     <div class="grain absolute inset-0"></div>
 
     <div data-hero-content class="container-x relative flex h-full flex-col justify-end pb-16 lg:justify-center lg:pb-0 lg:pt-20">
@@ -279,36 +289,35 @@ const jsonLd = {
 </Layout>
 
 <style>
-  .hero-video {
+  /* Hero slideshow: slow crossfade with a gentle zoom on the visible slide */
+  .hero-slide {
     opacity: 0;
-    transition: opacity 1.2s ease;
+    transition: opacity 1.8s ease-in-out;
   }
-  .hero-video.is-playing {
+  .hero-slide.is-active {
     opacity: 1;
+  }
+  .hero-slide .hero-img {
+    transform: scale(1);
+    transition: transform 8s linear;
+  }
+  .hero-slide.is-zooming .hero-img {
+    transform: scale(1.08);
+  }
+  /* Wide screens show the whole frame, so centre the crop */
+  @media (min-aspect-ratio: 4/3) {
+    .hero-slide .hero-img {
+      object-position: 50% 55% !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide,
+    .hero-slide .hero-img {
+      transition: none;
+    }
   }
   .note-card {
     rotate: -2deg;
-  }
-  /* Desktop: video shown in a portrait window near its native resolution
-     (the source reel is only 1080 px wide, too soft to stretch full-screen). */
-  .hero-backdrop img {
-    filter: blur(48px) saturate(1.1) brightness(0.42);
-    transform: scale(1.25);
-  }
-  @media (min-width: 1024px) {
-    .hero-frame {
-      inset: auto;
-      top: calc(50% + 2.5rem);
-      right: max(4rem, 7vw);
-      height: min(68vh, 46rem);
-      aspect-ratio: 3 / 4;
-      translate: 0 -50%;
-      outline: 1px solid rgb(236 217 160 / 0.35);
-      outline-offset: 14px;
-    }
-    .hero-frame [data-hero-media] {
-      scale: 1.1;
-    }
   }
   .scroll-line::after {
     content: '';
@@ -338,40 +347,70 @@ const jsonLd = {
 </style>
 
 <script>
-  function initHeroVideo() {
-    const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
-    if (!video) return;
+  const SLIDE_MS = 6000;
+
+  function initHeroSlides() {
+    const root = document.querySelector<HTMLElement>('[data-hero-slides]');
+    if (!root) return;
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.hero-slide'));
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const saveData = (navigator as any).connection?.saveData;
-    if (reduce || saveData) return; // poster image stays
+    if (slides.length < 2 || reduce) return; // first photo stays as a still
 
-    const landscape = window.matchMedia('(min-aspect-ratio: 1/1)');
-    const pick = () => {
-      const src = landscape.matches ? video.dataset.srcLandscape! : video.dataset.srcPortrait!;
-      if (video.getAttribute('src') === src) return;
-      video.classList.remove('is-playing');
-      video.src = src;
-      video.load();
-      video.play().catch(() => {});
-    };
-    video.addEventListener('playing', () => video.classList.add('is-playing'));
-    let resizeTimer: number | undefined;
-    const onResize = () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(pick, 250);
-    };
-    landscape.addEventListener('change', pick);
-    window.addEventListener('resize', onResize);
-    pick();
+    let index = 0;
+    let timer: number | undefined;
+    let visible = true;
+    const zoom = (el: HTMLElement) => requestAnimationFrame(() => el.classList.add('is-zooming'));
+    zoom(slides[0]);
 
-    // Pause when the hero is off-screen to save battery
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()));
-    io.observe(video);
+    const isReady = (el: HTMLElement) => {
+      const img = el.querySelector('img');
+      return !img || (img.complete && img.naturalWidth > 0);
+    };
+
+    const next = () => {
+      const current = slides[index];
+      const nextIndex = (index + 1) % slides.length;
+      const upcoming = slides[nextIndex];
+      // Don't fade to a photo that hasn't downloaded yet; try again shortly
+      if (!isReady(upcoming)) {
+        upcoming.querySelector('img')?.setAttribute('loading', 'eager');
+        timer = window.setTimeout(next, 800);
+        return;
+      }
+      upcoming.classList.remove('is-zooming');
+      upcoming.classList.add('is-active');
+      zoom(upcoming);
+      current.classList.remove('is-active');
+      // Reset the old slide's zoom once it has faded out
+      window.setTimeout(() => current.classList.remove('is-zooming'), 2000);
+      index = nextIndex;
+      schedule();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (visible && !document.hidden) timer = window.setTimeout(next, SLIDE_MS);
+    };
+
+    // Start fetching the remaining photos once the page has loaded
+    const warm = () => slides.slice(1).forEach((s) => s.querySelector('img')?.setAttribute('loading', 'eager'));
+    if (document.readyState === 'complete') warm();
+    else window.addEventListener('load', warm, { once: true });
+
+    // Pause when the hero is off-screen or the tab is hidden
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      schedule();
+    });
+    io.observe(root);
+    const onVisibility = () => schedule();
+    document.addEventListener('visibilitychange', onVisibility);
+    schedule();
+
     document.addEventListener('astro:before-swap', () => {
+      clearTimeout(timer);
       io.disconnect();
-      landscape.removeEventListener('change', pick);
-      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
     }, { once: true });
   }
-  document.addEventListener('astro:page-load', initHeroVideo);
+  document.addEventListener('astro:page-load', initHeroSlides);
 </script>

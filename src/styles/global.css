@@ -133,6 +133,12 @@
   }
 }
 
+/* Astro's responsive-image CSS sets `height:auto` outside any layer, which beats
+   Tailwind's layered `h-full`; restore it so cover images fill their boxes. */
+img[data-astro-image].h-full {
+  height: 100%;
+}
+
 /* Lenis */
 html.lenis,
 html.lenis body {
