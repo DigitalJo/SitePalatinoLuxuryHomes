@@ -56,9 +56,9 @@ export const homes: Home[] = [
       tr: 'Özel havuz, incir ve limon ağaçlarıyla dolu bir bahçe ve yalnızca seksen metre ötede deniz.',
     },
     summary: {
-      en: 'A 200 m² two-storey villa on an 850 m² plot, with a private pool, four double bedrooms and views towards the chapel of Agios Isidoros.',
-      el: 'Διώροφη βίλα 200 τ.μ. σε οικόπεδο 850 τ.μ., με ιδιωτική πισίνα, τέσσερα διπλά υπνοδωμάτια και θέα προς το εκκλησάκι του Αγίου Ισιδώρου.',
-      tr: '850 m² arsa üzerinde 200 m² iki katlı villa: özel havuz, dört çift kişilik yatak odası ve Agios Isidoros şapeline bakan manzara.',
+      en: 'A 190 m² two-storey villa on an 850 m² plot, with a private pool, four double bedrooms and views towards the chapel of Agios Isidoros.',
+      el: 'Διώροφη βίλα 190 τ.μ. σε οικόπεδο 850 τ.μ., με ιδιωτική πισίνα, τέσσερα διπλά υπνοδωμάτια και θέα προς το εκκλησάκι του Αγίου Ισιδώρου.',
+      tr: '850 m² arsa üzerinde 190 m² iki katlı villa: özel havuz, dört çift kişilik yatak odası ve Agios Isidoros şapeline bakan manzara.',
     },
     story: {
       en: [
@@ -109,7 +109,7 @@ export const homes: Home[] = [
       el: ['Παραλία Κόκκαλης: 80 μ.', 'Καταστήματα & supermarket: 1 χλμ.', 'Άλιντα: 1,5 χλμ.', 'Αεροδρόμιο: 3 χλμ.'],
       tr: ['Kokkali plajı: 80 m', 'Dükkanlar ve market: 1 km', 'Alinda: 1,5 km', 'Leros Havalimanı: 3 km'],
     },
-    stats: { sqm: 200, guests: 8, bedrooms: 4, bathrooms: 2, beach: { en: '80 m', el: '80 μ.', tr: '80 m' } },
+    stats: { sqm: 190, guests: 8, bedrooms: 4, bathrooms: 2, beach: { en: '80 m', el: '80 μ.', tr: '80 m' } },
     profile: 'kokkali',
     images: imagesFor('villa-kokkali'),
     cover: 0,

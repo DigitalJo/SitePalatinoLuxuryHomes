@@ -26,15 +26,15 @@ export const seo: Record<SeoPage, Record<Locale, Meta>> = {
   'villa-kokkali': {
     en: {
       title: 'Villa Kokkali, Leros · Private Pool Villa for 8 | Palatino',
-      description: 'Private pool villa in Leros, 80 m from Kokkali beach: 200 m², four double bedrooms, sleeps 8, set in a quiet 850 m² garden with sea views. Book direct.',
+      description: 'Private pool villa in Leros, 80 m from Kokkali beach: 190 m², four double bedrooms, sleeps 8, set in a quiet 850 m² garden with sea views. Book direct.',
     },
     el: {
       title: 'Βίλα Κόκκαλη, Λέρος · Βίλα με Ιδιωτική Πισίνα για 8 | Palatino',
-      description: 'Βίλα με ιδιωτική πισίνα στη Λέρο, 80 μ. από την παραλία Κόκκαλη: 200 τ.μ., τέσσερα διπλά υπνοδωμάτια, έως 8 άτομα, σε ήσυχο κήπο 850 τ.μ. Απευθείας κράτηση.',
+      description: 'Βίλα με ιδιωτική πισίνα στη Λέρο, 80 μ. από την παραλία Κόκκαλη: 190 τ.μ., τέσσερα διπλά υπνοδωμάτια, έως 8 άτομα, σε ήσυχο κήπο 850 τ.μ. Απευθείας κράτηση.',
     },
     tr: {
       title: 'Villa Kokkali, Leros · 8 Kişilik Özel Havuzlu Villa | Palatino',
-      description: 'Leros’ta Kokkali plajına 80 m mesafede özel havuzlu kiralık villa: 200 m², dört çift kişilik yatak odası, 8 kişilik, 850 m² sakin bahçe. Doğrudan rezervasyon.',
+      description: 'Leros’ta Kokkali plajına 80 m mesafede özel havuzlu kiralık villa: 190 m², dört çift kişilik yatak odası, 8 kişilik, 850 m² sakin bahçe. Doğrudan rezervasyon.',
     },
   },
   'alinda-beach-house': {
