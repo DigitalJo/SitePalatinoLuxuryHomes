@@ -40,29 +40,29 @@ export const seo: Record<SeoPage, Record<Locale, Meta>> = {
   'alinda-beach-house': {
     en: {
       title: 'Alinda Beach House · Beachfront Home in Leros | Palatino',
-      description: 'Beachfront holiday home on Alinda beach, Leros: three bedrooms, sleeps 8, and a 150 m² terrace opening onto the sand with views of the Castle. Book direct.',
+      description: 'Beachfront holiday home on Alinda beach, Leros: three bedrooms, sleeps 6–8, and a 150 m² terrace opening onto the sand with views of the Castle. Book direct.',
     },
     el: {
       title: 'Σπίτι στην Παραλία Αλίντων · Λέρος | Palatino',
-      description: 'Σπίτι πάνω στην παραλία των Αλίντων στη Λέρο: τρία υπνοδωμάτια, έως 8 άτομα και βεράντα 150 τ.μ. πάνω στην άμμο με θέα το Κάστρο. Απευθείας κράτηση.',
+      description: 'Σπίτι πάνω στην παραλία των Αλίντων στη Λέρο: τρία υπνοδωμάτια, 6–8 άτομα και βεράντα 150 τ.μ. πάνω στην άμμο με θέα το Κάστρο. Απευθείας κράτηση.',
     },
     tr: {
       title: 'Alinda Plaj Evi · Leros’ta Denize Sıfır Ev | Palatino',
-      description: 'Leros’ta Alinda plajında denize sıfır tatil evi: üç yatak odası, 8 kişilik ve kumsala açılan, Kale manzaralı 150 m² teras. Doğrudan rezervasyon.',
+      description: 'Leros’ta Alinda plajında denize sıfır tatil evi: üç yatak odası, 6–8 kişilik ve kumsala açılan, Kale manzaralı 150 m² teras. Doğrudan rezervasyon.',
     },
   },
   'alinda-suite': {
     en: {
       title: 'Alinda Beach Suite · Beachfront Suite in Leros | Palatino',
-      description: 'Beachfront suite for two adults and up to two children on Alinda beach, Leros, with a 50 m² private yard opening onto the sand and views across the bay to the Castle. Book direct.',
+      description: 'Beachfront suite for two adults and two small children on Alinda beach, Leros, with a 50 m² yard opening onto the sand and views across the bay to the Castle. Book direct.',
     },
     el: {
       title: 'Σουίτα Αλίντων · Σουίτα στην Παραλία, Λέρος | Palatino',
-      description: 'Σουίτα για 2 ενήλικες και έως 2 παιδιά πάνω στην παραλία των Αλίντων στη Λέρο, με ιδιωτική αυλή 50 τ.μ. που βγαίνει στην άμμο και θέα στο Κάστρο. Απευθείας κράτηση.',
+      description: 'Σουίτα για 2 ενήλικες και 2 μικρά παιδιά πάνω στην παραλία των Αλίντων στη Λέρο, με αυλή 50 τ.μ. που βγαίνει στην άμμο και θέα στο Κάστρο. Απευθείας κράτηση.',
     },
     tr: {
       title: 'Alinda Plaj Süiti · Leros’ta Denize Sıfır Süit | Palatino',
-      description: 'Leros’ta Alinda plajında 2 yetişkin ve 2 çocuk için denize sıfır süit: kumsala açılan 50 m² özel avlu ve koy ile Kale manzarası. Doğrudan rezervasyon.',
+      description: 'Leros’ta Alinda plajında 2 yetişkin ve 2 küçük çocuk için denize sıfır süit: kumsala açılan 50 m² avlu ve koy ile Kale manzarası. Doğrudan rezervasyon.',
     },
   },
   leros: {
